@@ -223,17 +223,7 @@ Choose the Gerber revision that matches the schematic and enclosure you intend t
 - Solder and inspect one section at a time, checking for bridges and incorrect values.
 - Mount the tube only after the board and all connections have been verified.
 
-### 4. Add the enclosure
-
-The [`chassis/`](chassis/) directory currently contains the original STL files designed around the stock PCB-mounted components:
-
-- [`chassis-bottom.stl`](chassis/chassis-bottom.stl)
-- [`chassis-top.stl`](chassis/chassis-top.stl)
-- [`chassis-stand.stl`](chassis/chassis-stand.stl)
-
-The original mounting screws are M1.4 × 10 mm, as documented in [`chassis/README.txt`](chassis/README.txt). Because this build uses off-board replacement components where exact original footprints could not be sourced, a new **custom 3D-printable enclosure** to fit these exact parts is planned and coming in a future update.
-
-### 5. Power-up and test
+### 4. Power-up and test
 
 - Double-check supply polarity and all PCB connections.
 - Start with a 12 V supply current-limited to a low value.
