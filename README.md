@@ -41,7 +41,7 @@ The LTspice model also exposes test points `TP1` and `TP3`, making it possible t
 | [`TubeAmp.3D.png`](TubeAmp.3D.png) | 3D preview of the PCB assembly |
 | [`lt_spice/Schematic_1.asc`](lt_spice/Schematic_1.asc) | LTspice circuit schematic for simulation |
 | [`chassis/`](chassis/) | 3D-printable enclosure parts and mounting information |
-| [`pictures/`](pictures/) | Assembly, waveform, FFT, sweep, and LTspice schematic images |
+| [`pictures/`](pictures/) | Build photos, waveform, FFT, Bode plot, and LTspice simulation images |
 
 ## Circuit Analysis
 
@@ -52,7 +52,7 @@ The following plots compare a 1 kHz transient signal in the time domain and FFT 
 - **Nominal supply voltage:** 12 V DC (design rated for 12 V to 15 V DC)
 - **Single-tone stimulus:** 1.0 kHz sine wave (`Channel 0` = input, `Channel 1` = output)
 - **Spectrum analysis:** FFT using a Blackman-Harris window, with harmonic levels referenced to the 1.0 kHz fundamental (`dBc`)
-- **Frequency-response sweep:** Two independent sweeps from 20 Hz to 14.4–14.5 kHz
+- **Frequency-response (Bode) sweep:** Full audio-band sweep from 20 Hz to 19.8 kHz (1/6-octave smoothed)
 
 ### Time-domain measurement
 
@@ -90,43 +90,34 @@ The input spectrum is dominated by the 1 kHz fundamental with harmonics below �
 
 These results should be interpreted as measurements for the specific supply voltage, input amplitude, and load used in the experiment. Lower input amplitudes, a reduced output load, or different operating points may produce different gain and THD values.
 
-### Frequency-response sweep
+### Frequency-response (Bode) analysis
 
-Two separate output sweeps were measured from 20 Hz to approximately 14.5 kHz:
-
-<p align="center">
-  <img src="pictures/sweep_1.png" alt="Measured frequency response from 20 Hz to 14.5 kHz" width="750">
-  <br>
-  <em>Sweep 1: 20 Hz–14.5 kHz</em>
-</p>
+A full audio-band Bode sweep was measured from **20 Hz to 19.8 kHz** (1/6-octave smoothed) to characterize small-signal magnitude gain and phase across the audible spectrum:
 
 <p align="center">
-  <img src="pictures/sweep_2.png" alt="Second measured frequency response from 20 Hz to 14.4 kHz" width="750">
+  <img src="pictures/analog_bode.png" alt="Measured Bode magnitude and phase response from 20 Hz to 19.8 kHz" width="750">
   <br>
-  <em>Sweep 2: 20 Hz–14.4 kHz, second independent measurement</em>
+  <em>Measured magnitude gain and phase response (20 Hz–19.8 kHz, 1/6-octave smoothed)</em>
 </p>
 
-The measured response is exceptionally flat through the audio band:
+The measured response is exceptionally flat across the entire audio band:
 
-| Frequency | Measured gain |
-| ---: | ---: |
-| 20 Hz | 12.04 dB (approximately 4.00×) |
-| 1 kHz | 12.29 dB (approximately 4.12×) |
-| 14.4–14.5 kHz | 12.25 dB (approximately 4.10×) |
+| Frequency | Measured gain | Relative to 1 kHz |
+| ---: | ---: | ---: |
+| 20 Hz | 10.76 dB (≈ 3.45×) | −0.10 dB |
+| 1 kHz | 10.86 dB (3.49×) | 0.00 dB (reference) |
+| 19.8 kHz | 10.79 dB (≈ 3.46×) | −0.07 dB |
 
 Key observations:
 
-- The gain variation from 20 Hz through 14.5 kHz is only about **0.25 dB**.
-- The response remains inside the displayed **±0.5 dB** reference band across the full sweep.
-- The 1 kHz reference gain is approximately **12.29 dB**, corresponding to 4.12× voltage gain.
-- The amplifier therefore does not show an apparent bandwidth limitation in the measured range.
-- The phase approaches **−180°** at low frequency and remains close to **−180°** through the audio range, confirming the inverting behaviour observed in the time-domain plot.
-- The measured phase is approximately −166° near 20 Hz and approaches −181° at the high-frequency limit.
-
-The two sweeps are separate measurements, and their almost identical gain and phase responses demonstrate the amplifier's measurement repeatability and overall operational stability. They also establish that the harmonic distortion measured in the 1 kHz waveform is due to stage transfer nonlinearity rather than any broadband gain defect: the amplifier maintains substantially the same magnitude response from bass through treble frequencies.
+- **Ultra-flat passband:** Relative to the **10.86 dB** (**3.49×**) reference gain at 1 kHz, the response drops by only **−0.10 dB** at **20 Hz** and **−0.07 dB** at **19.8 kHz**, staying tightly centered inside the **±0.5 dB** reference band across the full sweep.
+- **Wide audio bandwidth:** Neither low-frequency coupling roll-off nor high-frequency parasitic roll-off introduces any meaningful attenuation inside the 20 Hz–19.8 kHz window (both −3 dB cutoff corners lie well outside the audible band).
+- **Clean midband phase inversion:** Phase crosses right through **−180.0°** at **1 kHz**, confirming the inverting stage topology seen in the time-domain capture (`179.8°`).
+- **Predictable band-edge phase shift:** Phase leads slightly to about **−158°** at **20 Hz** (due to the AC coupling and cathode-bypass capacitors) and lags gently to about **−190.5°** at **19.8 kHz** (about 10.5° of high-frequency phase lag at the top of the audio band).
+- **Agreement with single-tone measurements:** The **3.49×** (**10.86 dB**) Bode reference gain aligns well with the 1 kHz transient/FFT test (**3.68×** peak-to-peak, **3.90×** RMS), confirming that the 1 kHz harmonic content stems from tube/stage transfer curvature rather than any broadband frequency-response defect.
 
 > [!NOTE]
-> These sweeps remain useful for characterizing magnitude and phase, though a frequency-response sweep does not directly reveal the THD behaviour at a larger input amplitude. The frequency response and waveform/FFT measurements should therefore be considered complementary tests.
+> A small-signal Bode sweep characterizes linear magnitude and phase across frequency, whereas the 1 kHz time-domain and FFT measurements capture large-signal harmonic distortion (`THD`). Together they provide a complete picture of both bandwidth and linearity.
 
 ## LTspice Simulation
 
@@ -168,8 +159,8 @@ Key observations from the simulated Bode plot:
 
 - **Flat midband magnitude:** Output gain plateaus at approximately **4.04 dB** (about **1.59×**) across the midband from roughly 200 Hz to 10 kHz.
 - **Minimal full-band variation:** Gain measures approximately **3.41 dB** at **20 Hz** (about **−0.63 dB** relative to 1 kHz due to the coupling and cathode-bypass capacitors `C2`, `C3`, and `C4`) and **4.00 dB** at **20 kHz** (only **−0.04 dB** high-frequency droop). Across the entire 20 Hz–20 kHz audio band, total gain variation stays well within **0.7 dB**.
-- **Inverting phase trajectory:** Phase starts near **−169.3°** at **20 Hz**, crosses **−180.0°** right at **1 kHz**, and reaches **−185.6°** at **20 kHz**—closely matching the hardware sweep phase profile (−166° at 20 Hz to −181° near 14.5 kHz).
-- **Simulated vs. hardware gain offset:** While the simulated passband shape and phase response closely track the hardware sweeps, the absolute midband gain in LTspice (**4.04 dB**) is lower than the bench measurement (**12.29 dB**). This is expected because standard mathematical 12AU7 SPICE models (`NH12AU7`, fitted primarily to high-voltage datasheet curves) underestimate triode transconductance in the starved-plate **12 V** operating regime.
+- **Inverting phase trajectory:** Phase starts near **−169.3°** at **20 Hz**, crosses **−180.0°** right at **1 kHz**, and reaches **−185.6°** at **20 kHz**—closely matching the hardware Bode phase profile (approximately −158° at 20 Hz, −180° at 1 kHz, and −190.5° at 19.8 kHz).
+- **Simulated vs. hardware gain offset:** While the simulated passband shape and phase response closely track the hardware Bode plot, the absolute midband gain in LTspice (**4.04 dB**) is lower than the bench measurement (**10.86 dB**). This is expected because standard mathematical 12AU7 SPICE models (`NH12AU7`, fitted primarily to high-voltage datasheet curves) underestimate triode transconductance in the starved-plate **12 V** operating regime.
 
 The file [`lt_spice/Schematic_1.asc`](lt_spice/Schematic_1.asc) contains the complete simulation circuit. It uses:
 
