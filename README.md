@@ -119,6 +119,14 @@ Key observations:
 > [!NOTE]
 > A small-signal Bode sweep characterizes linear magnitude and phase across frequency, whereas the 1 kHz time-domain and FFT measurements capture large-signal harmonic distortion (`THD`). Together they provide a complete picture of both bandwidth and linearity.
 
+### Playing around on an old-school analog oscilloscope
+
+Since a vacuum-tube amplifier belongs at heart to the analog era, I also hooked the board up to a vintage **Hameg HM412-5** dual-trace CRT oscilloscope I found—less for strict numbers and more just to play around and watch the glowing green phosphor traces the old-fashioned way. Seeing the input and inverted output sine waves cross live on the CRT—and pushing a square wave through the tube stage to watch how it reacts—fits the character of the amp right back in the analog age:
+
+| Dual-trace sine wave (gain & 180° inversion) | Pushing a square wave through the amp |
+| :---: | :---: |
+| <img src="pictures/analog_sine.jpg" alt="Sine wave input and amplified inverted output on a vintage Hameg HM412-5 CRT oscilloscope" width="350"> | <img src="pictures/analog_square.jpg" alt="Square wave test on a vintage Hameg HM412-5 analog CRT oscilloscope" width="350"> |
+
 ## LTspice Simulation
 
 <p align="center">
